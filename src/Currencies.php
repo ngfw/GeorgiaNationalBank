@@ -55,7 +55,7 @@ class Currencies
 
     static function getAllCurrencies()
     {
-        $oClass = new ReflectionClass(__CLASS__);
+        $oClass = new \ReflectionClass(__CLASS__);
         return $oClass->getConstants();
     }
 

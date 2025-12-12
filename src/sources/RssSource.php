@@ -13,27 +13,41 @@ class RssSource extends BaseSource
     private $cleaned;
     public function __construct()
     {
-        $this->content = file_get_contents(self::source);
+        $this->content = @file_get_contents(self::source);
+        if ($this->content === false)
+        {
+            throw new \Exception("Failed to fetch RSS feed from " . self::source, -1);
+        }
         $this->clean();
         $this->parse();
-        
     }
     private function clean()
     {
         $garbage = array('<![CDATA[', ']]>', '<img  src="https://www.nbg.gov.ge/images/green.gif">', '<img  src="https://www.nbg.gov.ge/images/red.gif">');
-        $correct = array_fill(0, count($garbage) - 1, '');
+        $correct = array_fill(0, count($garbage), '');
         $this->cleaned = str_replace($garbage, $correct,$this->content);
     }
     private function parse()
     {
-        $xml = simplexml_load_string($this->cleaned);
-        $data = $xml->xpath('channel/item/description/table/tr');       
-        foreach ($data as $item)
-        {            
-            $i = (array) $item->td;
-            $this->addToLocal($i['0'],  $i['2']);            
+        $xml = @simplexml_load_string($this->cleaned);
+        if ($xml === false)
+        {
+            throw new \Exception("Failed to parse RSS XML", -2);
         }
-        $this->addToLocal(\GeorgiaNationalBank\Currencies::_GEL, 1.0);        
+        $data = $xml->xpath('channel/item/description/table/tr');
+        if ($data === false)
+        {
+            throw new \Exception("Failed to parse RSS XML structure", -3);
+        }
+        foreach ($data as $item)
+        {
+            $i = (array) $item->td;
+            if (isset($i['0']) && isset($i['2']))
+            {
+                $this->addToLocal($i['0'], $i['2']);
+            }
+        }
+        $this->addToLocal(\GeorgiaNationalBank\Currencies::_GEL, 1.0);
     }
     
 
@@ -44,7 +58,7 @@ class RssSource extends BaseSource
             return $this->getFromLocal($currency);
         } else
         {
-            throw new \Exception("cannot get rates from Rss", '-1', null);
+            throw new \Exception("Cannot get rate for currency: " . $currency, -4);
         }
     }
 

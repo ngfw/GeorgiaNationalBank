@@ -17,7 +17,7 @@ class SoapSource extends BaseSource
 
         $timeout = ini_get('default_socket_timeout');
         ini_set('default_socket_timeout', 5);
-        $this->source = new \SoapClient(self::source, array("trace" => 1, "connection_timeout" => 5, "exception" => 1, array('encoding' => 'UTF-8')));
+        $this->source = new \SoapClient(self::source, array("trace" => 1, "connection_timeout" => 5, "exceptions" => 1, "encoding" => 'UTF-8'));
         ini_set('default_socket_timeout', $timeout);
     }
 

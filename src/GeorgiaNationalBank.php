@@ -26,29 +26,36 @@ class GeorgiaNationalBank
             self::checkClass($preferedSource);
             return new $preferedSource();
         }
+        $lastException = null;
         foreach (\GeorgiaNationalBank\config\Sources::getAllSources() as $source)
         {
             try
             {
                 self::checkClass($source);
                 return new $source();
-                
+
             } catch (\Exception $ex)
             {
-                throw new \Exception($ex->getMessage(), $ex->getCode());
+                $lastException = $ex;
+                continue;
             }
         }
+        if ($lastException !== null)
+        {
+            throw new \Exception($lastException->getMessage(), $lastException->getCode());
+        }
+        throw new \Exception("No data source available", -102);
     }
 
     private static function checkClass($className)
     {
         if (!class_exists($className))
         {
-            throw new \Exception("Class " . $className . " not Exists", '-100', null);
+            throw new \Exception("Class " . $className . " does not exist", -100);
         }
         if(!in_array('\GeorgiaNationalBank\sources\BaseSource', class_parents($className)))
         {
-            throw new \Exception("Class " . $className . " is not extends \GeorgiaNationalBank\sources\BaseSource s", '-101', null);
+            throw new \Exception("Class " . $className . " does not extend \\GeorgiaNationalBank\\sources\\BaseSource", -101);
         }
     }
 

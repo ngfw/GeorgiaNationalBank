@@ -112,7 +112,7 @@ abstract class BaseSource
     public final function isInlocal($currency)
     {
         
-        return key_exists($currency, $this->data);
+        return array_key_exists($currency, $this->data);
     }
     /**
      * 
